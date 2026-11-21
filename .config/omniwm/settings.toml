@@ -356,55 +356,46 @@ id = "D4F0852C-572D-4960-B659-8CB134CEAD87"
 assignToWorkspace = "3"
 bundleId = "com.tinyspeck.slackmacgap"
 id = "C05D4208-AB69-481F-B0A0-BF70824CD95E"
-initialContainerPrimarySpan = 0.5
 
 [[appRules]]
 assignToWorkspace = "3"
 bundleId = "md.obsidian"
 id = "69C8659D-2532-4EFB-BD9D-8D524379C0A7"
-initialContainerPrimarySpan = 0.5
 
 [[appRules]]
 assignToWorkspace = "3"
 bundleId = "com.todoist.mac.Todoist"
 id = "503A089A-128D-4DC2-AB85-3DBFB02B31C6"
-initialContainerPrimarySpan = 0.5
 
 [[appRules]]
 assignToWorkspace = "3"
 bundleId = "com.gather.Gather"
 id = "7CF3B7FB-D3FA-4A6F-AFBA-9E4941CEDC7C"
-initialContainerPrimarySpan = 0.5
 
 [[appRules]]
 assignToWorkspace = "3"
 bundleId = "com.gather.GatherV2"
 id = "F42E01C5-0F80-46F8-B5DA-4A93E88530F5"
-initialContainerPrimarySpan = 0.5
 
 [[appRules]]
 assignToWorkspace = "3"
 bundleId = "com.anthropic.claudefordesktop"
 id = "8052ECDF-94EF-4BD9-98F1-8EA9A00CD059"
-initialContainerPrimarySpan = 0.5
 
 [[appRules]]
 assignToWorkspace = "3"
 bundleId = "com.openai.chat"
 id = "C22F60F5-D791-4B33-BD88-8F4128E8F474"
-initialContainerPrimarySpan = 0.5
 
 [[appRules]]
 assignToWorkspace = "3"
 bundleId = "notion.id"
 id = "10924A24-CD29-4E79-9212-926763CF6FAD"
-initialContainerPrimarySpan = 0.5
 
 [[appRules]]
 assignToWorkspace = "3"
 bundleId = "jp.naver.line.mac"
 id = "DD7F7175-EAA1-4141-8E6B-C478E18558EE"
-initialContainerPrimarySpan = 0.5
 
 [[appRules]]
 bundleId = "com.apple.finder"
@@ -1294,6 +1285,7 @@ id = "toggleShellWidget.workspaces"
 
 [[monitorNiriOverrides]]
 centerFocusedColumn = "never"
+defaultContainerPrimarySpan = 0.5
 id = "433AE6BA-0F68-4C13-9140-90DB98631B06"
 monitorDisplayUUID = "8B96ACD4-99CD-4729-8A58-FDB76FAC91C2"
 monitorName = "LG ULTRAFINE"
