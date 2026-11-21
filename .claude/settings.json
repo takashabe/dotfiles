@@ -10,7 +10,6 @@
   },
   "permissions": {
     "allow": [
-      "Bash",
       "Edit",
       "Write",
       "Read",
@@ -237,7 +236,8 @@
     "slack@claude-plugins-official": true,
     "cloudflare@cloudflare": true,
     "parallel-code-review@takashabe-plugins": true,
-    "mattpocock-skills@claude-plugins-official": true
+    "mattpocock-skills@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "pokutuna-plugins": {
@@ -277,7 +277,9 @@
   "language": "Japanese",
   "effortLevel": "high",
   "modelSettings": {
-    "claude-opus-5-5": {}
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
   },
   "plansDirectory": ".plans",
   "tui": "fullscreen",
