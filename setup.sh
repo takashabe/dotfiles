@@ -103,6 +103,10 @@ if [ "$(uname)" = "Linux" ]; then
   ln -sfn linux "$DOTFILES/.config/ghostty/os"
   link "$DOTFILES/.gitconfig.credential.linux" "$HOME/.gitconfig.credential"
   link "$DOTFILES/.config/paru" "$HOME/.config/"
+  # ~/.config/dms は DMS 自身が settings.json を書き換えるため丸ごとは張らず、自作プラグインだけを張る
+  for d in "$DOTFILES"/.config/dms/plugins/*/; do
+    link "$d" "$HOME/.config/dms/plugins/"
+  done
   link "$DOTFILES/.local/share/applications/screenshot.desktop" "$HOME/.local/share/applications/"
   link "$DOTFILES/.local/share/applications/tiling-restart.desktop" "$HOME/.local/share/applications/"
 
