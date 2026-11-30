@@ -1,8 +1,7 @@
 {
   "cleanupPeriodDays": 30,
   "env": {
-    "DISABLE_AUTOUPDATER": "0",
-    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
+    "DISABLE_AUTOUPDATER": "0"
   },
   "attribution": {
     "commit": "",
@@ -27,6 +26,18 @@
       "mcp__notion__*"
     ],
     "deny": [
+      "mcp__claude_ai_Gmail__*",
+      "mcp__claude_ai_Google_Calendar__*",
+      "mcp__claude_ai_Google_Drive__*",
+      "mcp__claude_ai_Google_Sheets__update_values",
+      "mcp__claude_ai_Google_Sheets__update_formulas",
+      "mcp__claude_ai_Google_Sheets__update_spreadsheet",
+      "mcp__claude_ai_Google_Sheets__insert_dimension",
+      "mcp__claude_ai_Google_Docs__update_doc",
+      "mcp__claude_ai_Google_Slides__update_presentation",
+      "mcp__claude_ai_Google_Sheets__append_values",
+      "mcp__claude_ai_Google_Sheets__batch_clear_values",
+      "mcp__claude_ai_Google_Sheets__copy_sheet_to_another_spreadsheet",
       "Bash(bash:*)",
       "Bash(sh:*)",
       "Bash(> /dev/sda:*)",
@@ -81,7 +92,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
+  "model": "fable",
   "enableAllProjectMcpServers": false,
   "hooks": {
     "PreToolUse": [
@@ -237,7 +248,9 @@
     "cloudflare@cloudflare": true,
     "parallel-code-review@takashabe-plugins": true,
     "mattpocock-skills@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true
+    "gopls-lsp@claude-plugins-official": true,
+    "impl-loop@takashabe-plugins": true,
+    "test-gaps@takashabe-plugins": true
   },
   "extraKnownMarketplaces": {
     "pokutuna-plugins": {
@@ -277,10 +290,10 @@
   "language": "Japanese",
   "effortLevel": "high",
   "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "high"
-    }
+    "claude-opus-5-5": {},
+    "claude-fable-5-2": {}
   },
+  "advisorModel": "fable",
   "plansDirectory": ".plans",
   "tui": "fullscreen",
   "prefersReducedMotion": false,
