@@ -86,6 +86,15 @@ link "$DOTFILES/.config/code/vsicons.settings.json" "$CODE_PATH"
 link "$DOTFILES/.config/code/settings.json" "$CODE_PATH"
 link "$DOTFILES/.config/code/keybindings.json" "$CODE_PATH"
 
+# Obsidian は Vault 内の .obsidian に設定と workspace.json などの状態を混ぜて書くため、手で決めた設定だけをファイル単位で張る
+OBSIDIAN_VAULT=$HOME/garden
+if [ -d "$OBSIDIAN_VAULT/.obsidian" ]; then
+  link "$DOTFILES/obsidian/.obsidian.vimrc" "$OBSIDIAN_VAULT/"
+  (cd "$DOTFILES/obsidian/.obsidian" && find . -type f) | while read -r f; do
+    link "$DOTFILES/obsidian/.obsidian/${f#./}" "$OBSIDIAN_VAULT/.obsidian/${f#./}"
+  done
+fi
+
 if [ "$(uname)" = "Linux" ]; then
   echo "=== Linux only ==="
   link "$DOTFILES/.config/xremap/" "$HOME/.config/"
