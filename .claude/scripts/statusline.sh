@@ -28,13 +28,14 @@ used_color() {
   local pct=$1 warn=$2 crit=$3
   if [ "$pct" -ge "$crit" ]; then echo "$RED"; elif [ "$pct" -ge "$warn" ]; then echo "$YELLOW"; else echo "$GREEN"; fi
 }
+# ▰▱ のような幾何学図形はフォントごとに字幅と高さが揃わず歪むため、ターミナル自身が描く罫線素片を使う
 bar() {
-  local pct=$1 width=$2 filled i out=""
+  local pct=$1 width=$2 color=$3 filled i done_part="" rest=""
   filled=$(((pct * width + 50) / 100))
   for ((i = 0; i < width; i++)); do
-    if [ "$i" -lt "$filled" ]; then out+="▰"; else out+="▱"; fi
+    if [ "$i" -lt "$filled" ]; then done_part+="━"; else rest+="─"; fi
   done
-  echo "$out"
+  echo "${color}${done_part}${RESET}${DIM}${rest}${RESET}"
 }
 
 # session_name には /rename や AI 生成のタイトルしか入らず、SendMessage の宛先に使う自動命名（例: foo-3f）は来ない。
@@ -48,9 +49,27 @@ peer_name() {
 NAME=$(peer_name)
 NAME=${NAME:-$SESSION_NAME}
 
+# worktree は深い階層に置かれ、絶対パスのままだと1行目の後ろ（ブランチやセッション名）が画面外に押し出される
+short_path() {
+  local dir=$1 top path
+  if top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null); then
+    path="${top##*/}${dir#"$top"}"
+  else
+    path=${dir/#$HOME/\~}
+  fi
+  if [ "${#path}" -gt 40 ]; then
+    local -a parts
+    IFS=/ read -ra parts <<<"$path"
+    local i last=$((${#parts[@]} - 1))
+    for ((i = 1; i < last; i++)); do parts[i]=${parts[i]:0:1}; done
+    path=$(IFS=/; echo "${parts[*]}")
+  fi
+  echo "$path"
+}
+
 line1=()
 dir=${CWD:-$PWD}
-line1+=("${BLUE}${dir/#$HOME/\~}${RESET}")
+line1+=("${BLUE}$(short_path "$dir")${RESET}")
 
 if status=$(git -C "$dir" --no-optional-locks status --porcelain=v2 --branch 2>/dev/null); then
   branch=$(awk '/^# branch.head /{print $3}' <<<"$status")
@@ -69,14 +88,14 @@ line2=()
 [ -n "$MODEL" ] && line2+=("${MAGENTA}${MODEL}${RESET}${EFFORT:+ ${DIM}${EFFORT}${RESET}}")
 # コンテキストはレート制限より手前で応答品質が落ち始めるので、閾値を低めに置く
 c=$(used_color "$CTX_USED" 50 80)
-line2+=("ctx ${c}$(bar "$CTX_USED" 12) ${CTX_USED}%${RESET}")
+line2+=("ctx $(bar "$CTX_USED" 12 "$c") ${c}${CTX_USED}%${RESET}")
 if [ -n "$RL_5H" ]; then
   c=$(used_color "$RL_5H" 70 90)
-  line2+=("5h ${c}$(bar "$RL_5H" 5) ${RL_5H}%${RESET}")
+  line2+=("5h $(bar "$RL_5H" 5 "$c") ${c}${RL_5H}%${RESET}")
 fi
 if [ -n "$RL_7D" ]; then
   c=$(used_color "$RL_7D" 70 90)
-  line2+=("7d ${c}$(bar "$RL_7D" 5) ${RL_7D}%${RESET}")
+  line2+=("7d $(bar "$RL_7D" 5 "$c") ${c}${RL_7D}%${RESET}")
 fi
 
 join() {
