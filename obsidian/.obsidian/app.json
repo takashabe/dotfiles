@@ -1,0 +1,19 @@
+{
+  "promptDelete": false,
+  "useTab": false,
+  "vimMode": true,
+  "readableLineLength": false,
+  "strictLineBreaks": true,
+  "showFrontmatter": true,
+  "livePreview": true,
+  "showLineNumber": true,
+  "rightToLeft": false,
+  "alwaysUpdateLinks": true,
+  "showIndentGuide": true,
+  "smartIndentList": true,
+  "useMarkdownLinks": true,
+  "attachmentFolderPath": "01_Inbox",
+  "showInlineTitle": true,
+  "spellcheck": false,
+  "openBehavior": "daily"
+}

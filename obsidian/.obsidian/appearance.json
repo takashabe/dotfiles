@@ -1,0 +1,13 @@
+{
+  "accentColor": "",
+  "interfaceFontFamily": "BIZ UDPGothic",
+  "textFontFamily": "UDEV Gothic 35JPDOC",
+  "monospaceFontFamily": "UDEV Gothic 35JPDOC",
+  "baseFontSize": 16,
+  "theme": "obsidian",
+  "baseFontSizeAction": true,
+  "cssTheme": "Tokyo Night",
+  "translucency": false,
+  "nativeMenus": true,
+  "showRibbon": true
+}
