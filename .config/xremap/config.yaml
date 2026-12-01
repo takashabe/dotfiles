@@ -19,7 +19,7 @@ keymap:
       C-a: home
       C-e: end
       # kill line
-      C-k: [Shift-end, CTRL-x]
+      C-k: [Shift-end, delete]
       # macOS like
       Super-a: CTRL-a
       Super-x: CTRL-x
