@@ -25,11 +25,11 @@ list_files() {
     -o -path "$HOME/.cargo/registry" \
     -o -path "$HOME/go/pkg/mod" \
     -o -path "$HOME/dev/pkg/mod" \) -prune \
-    -o -type f -readable -print
+    -o -type f -readable "$@"
 }
 
 if $list_only; then
-  list_files
+  list_files -print
   exit 0
 fi
 
@@ -45,10 +45,18 @@ fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-list_files >"$work/files"
+# --file-list は 1 行 1 パスのため、改行を含む名前は存在しない別々のパスに分かれ、
+# 消えたファイルとして無視されてスキャンを素通りする。そうした名前は引数で個別に渡す
+list_files \( -path $'*\n*' -fprint0 "$work/odd" -o -fprint "$work/files" \)
 
 rc=0
 clamdscan --fdpass --infected --file-list="$work/files" 2>&1 | tee "$work/out" || rc=${PIPESTATUS[0]}
+if [ -s "$work/odd" ]; then
+  mapfile -d '' odd <"$work/odd"
+  odd_rc=0
+  clamdscan --fdpass --infected -- "${odd[@]}" 2>&1 | tee -a "$work/out" || odd_rc=${PIPESTATUS[0]}
+  [ "$odd_rc" -gt "$rc" ] && rc=$odd_rc
+fi
 
 found=$(grep ' FOUND$' "$work/out" || true)
 all_errors=$(grep 'ERROR' "$work/out" || true)

@@ -62,6 +62,14 @@ mkdir -p "$fakebin"
 cat >"$fakebin/clamdscan" <<'EOF'
 #!/bin/bash
 [ "$1" = "--ping" ] && exit "${FAKE_PING_RC:-0}"
+seen_dashes=false
+for a in "$@"; do
+  case $a in
+    --file-list=*) sed 's/^/list:/' "${a#--file-list=}" >>"$SCAN_LOG" ;;
+    --) seen_dashes=true ;;
+    *) $seen_dashes && printf 'arg:%q\n' "$a" >>"$SCAN_LOG" ;;
+  esac
+done
 printf '%s\n' "${FAKE_OUT:-}"
 exit "${FAKE_RC:-0}"
 EOF
@@ -70,7 +78,7 @@ cat >"$fakebin/notify-send" <<'EOF'
 echo "$5|$6" >>"$NOTIFY_LOG"
 EOF
 chmod +x "$fakebin"/*
-export PATH="$fakebin:$PATH" NOTIFY_LOG=$root/notify.log
+export PATH="$fakebin:$PATH" NOTIFY_LOG=$root/notify.log SCAN_LOG=$root/scan.log
 scan_dir=$root/Downloads
 
 run_scan() {
@@ -90,6 +98,16 @@ assert_eq "エラー行なしで異常終了したら通知して失敗する" "
   "$(run_scan '' 2)"
 assert_eq "clamd に繋がらなければスキャンせず通知して失敗する" "rc=1 ClamAV: 定期スキャンを実行できません" \
   "$(run_scan '' 0 1)"
+
+odd_dir=$root/odd
+odd_name=$odd_dir/$'evil\n'$root/odd/ok.txt
+mkdir -p "$odd_dir" "$(dirname "$odd_name")"
+: >"$odd_dir/ok.txt"
+: >"$odd_name"
+: >"$SCAN_LOG"
+FAKE_OUT='' FAKE_RC=0 "$bin" "$odd_dir" >/dev/null 2>&1
+want=$(printf 'list:%s\narg:%q' "$odd_dir/ok.txt" "$odd_name")
+assert_eq "改行を含む名前は一覧に入れず、引数でそのまま渡す" "$want" "$(cat "$SCAN_LOG")"
 
 if [ "$fails" -gt 0 ]; then
   echo "$fails failed"

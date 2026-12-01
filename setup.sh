@@ -129,8 +129,10 @@ if [ "$(uname)" = "Linux" ]; then
   if command -v clamd >/dev/null; then
     # freshclam が clamav ユーザーで clamd.conf を読み、権限 700 のホーム配下へのリンクは辿れないためコピーする
     sudo install -D -o root -g root -m 644 "$DOTFILES/etc/clamav/clamd.conf" /etc/clamav/clamd.conf
+    # root で動くユニットの設定をユーザーが書き換えられるファイルへのリンクにすると、
+    # ユーザー権限から root でコマンドを実行できてしまうためコピーする
     for d in "$DOTFILES"/etc/systemd/system/clamav-*.service.d; do
-      link --sudo "$d/override.conf" "/etc/systemd/system/$(basename "$d")/"
+      sudo install -D -o root -g root -m 644 "$d/override.conf" "/etc/systemd/system/$(basename "$d")/override.conf"
     done
     sudo systemctl daemon-reload
     # clamd はウイルス定義が無いと起動条件を満たさず黙ってスキップされるため、先に一度取得する
