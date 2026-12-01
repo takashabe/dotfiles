@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# clamonacc の検出を journal から拾い、デスクトップに通知する。
+# clamd と clamonacc はユーザーセッションのバスに届かないユーザーで動くため、通知はセッション側から出す。
+set -euo pipefail
+
+journalctl --follow --lines=0 --output=cat --unit=clamav-clamonacc.service --grep=' FOUND$' |
+  while IFS= read -r line; do
+    notify-send -a ClamAV -u critical "ClamAV: ウイルスを検出しました" "$line" || true
+  done

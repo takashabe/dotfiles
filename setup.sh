@@ -125,6 +125,23 @@ if [ "$(uname)" = "Linux" ]; then
   sudo cp "$DOTFILES/etc/modules-load.d/uinput.conf" /etc/modules-load.d/uinput.conf
   # symbolic link だと動かないためコピーする
   sudo cp "$DOTFILES/etc/udev/rules.d/99-input.rules" /etc/udev/rules.d/
+  ## clamav
+  if command -v clamd >/dev/null; then
+    # freshclam が clamav ユーザーで clamd.conf を読み、権限 700 のホーム配下へのリンクは辿れないためコピーする
+    sudo install -D -o root -g root -m 644 "$DOTFILES/etc/clamav/clamd.conf" /etc/clamav/clamd.conf
+    for d in "$DOTFILES"/etc/systemd/system/clamav-*.service.d; do
+      link --sudo "$d/override.conf" "/etc/systemd/system/$(basename "$d")/"
+    done
+    sudo systemctl daemon-reload
+    # clamd はウイルス定義が無いと起動条件を満たさず黙ってスキップされるため、先に一度取得する
+    compgen -G '/var/lib/clamav/daily.c[vl]d' >/dev/null || sudo freshclam
+    sudo systemctl enable --now clamav-freshclam clamav-daemon clamav-clamonacc
+    for f in clamav-notify.service clamav-scan-home.service clamav-scan-home.timer; do
+      link "$DOTFILES/.config/systemd/user/$f" "$HOME/.config/systemd/user/"
+    done
+    systemctl --user daemon-reload
+    systemctl --user enable --now clamav-notify.service clamav-scan-home.timer
+  fi
 fi
 
 if [ "$(uname)" = "Darwin" ]; then

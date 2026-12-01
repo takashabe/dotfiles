@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# usage: clamav-scan-home [--list] [dir]
+#
+# dir（既定は $HOME）配下を clamd でスキャンし、検出やエラーをデスクトップに通知する。
+# --list はスキャンせず、対象ファイルの一覧だけを出す。
+#
+# 依存パッケージのキャッシュと .git は、スキャン時間の大半を占めるうえ取得元から再現できるため除外する。
+# 除外を clamd.conf ではなくここで確定させるのは、--list で対象をそのまま確かめられるようにするため。
+set -euo pipefail
+
+list_only=false
+if [ "${1:-}" = "--list" ]; then
+  list_only=true
+  shift
+fi
+root=${1:-$HOME}
+
+list_files() {
+  # 開けないファイルを渡すと clamdscan がエラー扱いにして毎回通知が出るため、-readable で落とす
+  find "$root" -xdev \
+    \( \( -type d \( -name node_modules -o -name .git \) \) \
+    -o -path "$HOME/.cache" \
+    -o -path "$HOME/.npm" \
+    -o -path "$HOME/.local/share/pnpm/store" \
+    -o -path "$HOME/.cargo/registry" \
+    -o -path "$HOME/go/pkg/mod" \
+    -o -path "$HOME/dev/pkg/mod" \) -prune \
+    -o -type f -readable -print
+}
+
+if $list_only; then
+  list_files
+  exit 0
+fi
+
+notify() {
+  notify-send -a ClamAV -u "$1" "$2" "$3" || true
+}
+
+if ! clamdscan --ping 3 >/dev/null 2>&1; then
+  notify critical "ClamAV: 定期スキャンを実行できません" "clamd に接続できません"
+  echo "clamd に接続できません" >&2
+  exit 1
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+list_files >"$work/files"
+
+rc=0
+clamdscan --fdpass --infected --file-list="$work/files" 2>&1 | tee "$work/out" || rc=${PIPESTATUS[0]}
+
+found=$(grep ' FOUND$' "$work/out" || true)
+all_errors=$(grep 'ERROR' "$work/out" || true)
+# 一覧を作ってから実際に開くまでの間に消えた一時ファイルは、スキャン漏れではないので数えない
+access_error="ERROR: Can't access file "
+errors=$(while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  if [[ $line == "$access_error"* ]] && [ ! -e "${line#"$access_error"}" ]; then
+    continue
+  fi
+  printf '%s\n' "$line"
+done <<<"$all_errors")
+if [ "$rc" -gt 1 ] && [ -z "$all_errors" ]; then
+  errors="clamdscan が終了コード $rc で終了しました"
+fi
+
+if [ -n "$found" ]; then
+  notify critical "ClamAV: 定期スキャンで検出しました" "$(head -n 5 <<<"$found")"
+fi
+if [ -n "$errors" ]; then
+  notify normal "ClamAV: スキャンできなかったファイルがあります" \
+    "$(wc -l <<<"$errors") 件。journalctl --user -u clamav-scan-home で確認できます"
+fi
+
+if [ -n "$found" ] || [ -n "$errors" ]; then
+  exit 1
+fi
