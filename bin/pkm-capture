@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Obsidian Vault の Inbox に捕捉ノートを1件、新規ファイルとして置く。
+# 本文はファイルで受け取る。コマンド文字列に本文を載せると Bash hook の誤検知や
+# 引用符の崩れを招くため。
+#
+#   pkm-capture <file>
+#
+# 成功したら作成したパスだけを stdout に出す。既存ファイルは決して上書きしない。
+
+set -euo pipefail
+
+MAX_BYTES=65536
+DENY_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/pkm/deny-patterns"
+
+die() {
+  printf 'pkm-capture: %s\n' "$1" >&2
+  exit 1
+}
+
+[ $# -eq 1 ] || die "usage: pkm-capture <file>"
+src=$1
+[ -f "$src" ] || die "入力ファイルがありません: $src"
+
+vault=${OBSIDIAN_VAULT:-}
+[ -n "$vault" ] || die "OBSIDIAN_VAULT が未設定のため保存しません"
+[ -d "$vault/.obsidian" ] || die "OBSIDIAN_VAULT が Obsidian Vault ではありません: $vault"
+
+vault_real=$(cd "$vault" && pwd -P)
+[ -d "$vault_real/Inbox" ] || die "Inbox がありません: $vault_real/Inbox"
+inbox_real=$(cd "$vault_real/Inbox" && pwd -P)
+# Inbox が symlink で Vault の外を指していると、Vault 外へ書き込めてしまう
+[ "$inbox_real" = "$vault_real/Inbox" ] || die "Inbox が Vault の外を指しています: $inbox_real"
+
+size=$(wc -c <"$src")
+[ "$size" -gt 0 ] || die "本文が空のため保存しません"
+[ "$size" -le "$MAX_BYTES" ] || die "本文が ${MAX_BYTES} バイトを超えています。要点だけに絞ってください"
+
+# 機密を Vault へ転記しないための最後の網。skill 側の判断を補うだけで、網羅は狙わない
+secret_re='-----BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|xox[abprs]-|sk-ant-|sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}|(password|passwd|secret|token|api[_-]?key)[[:space:]]*[:=][[:space:]]*["'\'']?[A-Za-z0-9_/+=.-]{12,}'
+if grep -Eiq -e "$secret_re" "$src"; then
+  die "秘密情報らしい文字列を含むため保存しません"
+fi
+if [ -f "$DENY_FILE" ]; then
+  patterns=$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$DENY_FILE" || true)
+  if [ -n "$patterns" ] && grep -Fiq -e "$patterns" "$src"; then
+    die "deny-patterns に一致する語を含むため保存しません"
+  fi
+fi
+
+for _ in 1 2 3 4 5; do
+  rand=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')
+  dest="$inbox_real/$(date +%Y%m%d-%H%M%S)-$rand.md"
+  # noclobber は O_EXCL で開くので、同名ファイルがあれば失敗して既存は残る
+  if (set -o noclobber; cat "$src" >"$dest") 2>/dev/null; then
+    printf '%s\n' "$dest"
+    exit 0
+  fi
+done
+die "ファイルを作成できませんでした: $inbox_real"
