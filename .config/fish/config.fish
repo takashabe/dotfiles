@@ -93,7 +93,16 @@ function gpr --wraps fzf_gh_pr_wt
   gpw $argv
   test "$PWD" = "$before"; and return 0
   # claude は worktree にある設定や指示を読み込むため、PR がそれらを変えていると、レビューを起動しただけで PR 側の hooks や指示が効く
-  set -l changed (gh pr diff --name-only); or begin
+  # API の差分は取得した時点の PR の head を表し、checkout 済みのコミットとずれうるため、手元のコミットから求める。
+  # -z を使うのは、非 ASCII を含むパスが引用符付きで出力されて照合をすり抜けないようにするため
+  set -l base
+  set -l merge_base
+  set -l changed
+  if not begin
+      set base (gh pr view --json baseRefName -q .baseRefName)
+      and set merge_base (git merge-base origin/$base HEAD)
+      and set changed (git diff -z --no-renames --name-only $merge_base HEAD | string split0)
+    end
     echo "gpr: PR の変更ファイルを取得できないため、レビューを起動しません" >&2
     return 1
   end
