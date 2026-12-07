@@ -61,6 +61,7 @@ _build.json
 
 ## lazygit
 .config/lazygit/state.yml
+.config/lazygit/state.yml.lock
 .config/lazygit/github_pull_requests.json
 
 ## neovim
@@ -90,6 +91,7 @@ _build.json
 !.claude/skills/
 !.claude/rules/
 .claude/skills/synced/
+.claude/skills/.trash/
 !.claude/hooks/
 !.claude/commands/
 **/.plans/*
