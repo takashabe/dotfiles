@@ -20,6 +20,7 @@ end
 
 set -x PATH $HOME/bin $PATH
 set -x PATH $HOME/.local/bin $PATH
+set -x OBSIDIAN_VAULT $HOME/garden
 if status --is-interactive; and test (uname) = "Darwin"
   # gnu coreutils
   alias sed 'gsed'
@@ -34,6 +35,10 @@ set -x LC_CTYPE en_US.UTF-8
 set -x XDG_DATA_HOME $HOME/.local/share
 set -x XDG_CACHE_HOME $HOME/.cache
 set -x XDG_CONFIG_HOME $HOME/.config
+
+## agent notes
+# 未設定だと impl-loop plugin が実行記録を worktree の中に書き、worktree と一緒に消える
+set -x AGENT_NOTES_DIR $XDG_DATA_HOME/agent-notes
 
 ## claude-code
 set -x PATH $HOME/.claude/local $PATH
@@ -73,7 +78,43 @@ alias gst 'git status'
 alias gb 'git branch'
 alias gc 'git commit -v'
 alias gpush 'git push origin HEAD'
-alias gpw 'fzf_gh_pr_wt'
+
+function gpw --wraps fzf_gh_pr_wt
+  set -l before $PWD
+  fzf_gh_pr_wt $argv
+  # fzf_gh_pr_wt はキャンセル時も git wt 失敗時も 0 を返すため、worktree へ移れたかは cd の有無で判定する
+  if test "$PWD" != "$before"; and begin; set -q TMUX; or test "$HERDR_ENV" = 1; end
+    ide.sh
+  end
+end
+
+function gpr --wraps fzf_gh_pr_wt
+  set -l before $PWD
+  gpw $argv
+  test "$PWD" = "$before"; and return 0
+  # claude は worktree にある設定や指示を読み込むため、PR がそれらを変えていると、レビューを起動しただけで PR 側の hooks や指示が効く
+  # API の差分は取得した時点の PR の head を表し、checkout 済みのコミットとずれうるため、手元のコミットから求める。
+  # -z を使うのは、非 ASCII を含むパスが引用符付きで出力されて照合をすり抜けないようにするため
+  set -l base
+  set -l merge_base
+  set -l changed
+  if not begin
+      set base (gh pr view --json baseRefName -q .baseRefName)
+      and set merge_base (git merge-base origin/$base HEAD)
+      and set changed (git diff -z --no-renames --name-only $merge_base HEAD | string split0)
+    end
+    echo "gpr: PR の変更ファイルを取得できないため、レビューを起動しません" >&2
+    return 1
+  end
+  # macOS のように大文字小文字を区別しないファイルシステムでは claude.md も読まれる。.claude 自体を symlink に差し替えられる場合もある
+  set -l agent_files (string match -ri --entire '(?:^|/)(?:\.claude(?:/|$)|\.mcp\.json$|claude(?:\.local)?\.md$)' -- $changed)
+  if test (count $agent_files) -gt 0
+    echo "gpr: PR が Claude Code の設定や指示を変更しているため、レビューを起動しません。中身を確かめてから手動で起動してください:" >&2
+    printf '  %s\n' $agent_files >&2
+    return 1
+  end
+  claude "/parallel-code-review:parallel-code-review"
+end
 
 function gpull
   git pull origin (git branch --show-current)

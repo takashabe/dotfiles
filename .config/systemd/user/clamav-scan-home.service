@@ -1,0 +1,9 @@
+[Unit]
+Description=ClamAV scan of home directory
+
+[Service]
+Type=oneshot
+ExecStart=%h/bin/clamav-scan-home
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=12h

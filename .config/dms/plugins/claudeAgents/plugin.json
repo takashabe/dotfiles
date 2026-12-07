@@ -1,0 +1,12 @@
+{
+    "id": "claudeAgents",
+    "name": "Claude Agents",
+    "description": "Claude Code sessions waiting for a reply, across tmux and Claude Desktop",
+    "version": "0.1.0",
+    "author": "takashabe",
+    "type": "widget",
+    "capabilities": ["dankbar-widget"],
+    "component": "./ClaudeAgentsWidget.qml",
+    "icon": "smart_toy",
+    "permissions": ["process"]
+}

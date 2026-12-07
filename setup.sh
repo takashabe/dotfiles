@@ -86,6 +86,15 @@ link "$DOTFILES/.config/code/vsicons.settings.json" "$CODE_PATH"
 link "$DOTFILES/.config/code/settings.json" "$CODE_PATH"
 link "$DOTFILES/.config/code/keybindings.json" "$CODE_PATH"
 
+# Obsidian は Vault 内の .obsidian に設定と workspace.json などの状態を混ぜて書くため、手で決めた設定だけをファイル単位で張る
+OBSIDIAN_VAULT=${OBSIDIAN_VAULT:-$HOME/garden}
+if [ -d "$OBSIDIAN_VAULT/.obsidian" ]; then
+  link "$DOTFILES/obsidian/.obsidian.vimrc" "$OBSIDIAN_VAULT/"
+  (cd "$DOTFILES/obsidian/.obsidian" && find . -type f) | while read -r f; do
+    link "$DOTFILES/obsidian/.obsidian/${f#./}" "$OBSIDIAN_VAULT/.obsidian/${f#./}"
+  done
+fi
+
 if [ "$(uname)" = "Linux" ]; then
   echo "=== Linux only ==="
   link "$DOTFILES/.config/xremap/" "$HOME/.config/"
@@ -94,6 +103,10 @@ if [ "$(uname)" = "Linux" ]; then
   ln -sfn linux "$DOTFILES/.config/ghostty/os"
   link "$DOTFILES/.gitconfig.credential.linux" "$HOME/.gitconfig.credential"
   link "$DOTFILES/.config/paru" "$HOME/.config/"
+  # ~/.config/dms は DMS 自身が settings.json を書き換えるため丸ごとは張らず、自作プラグインだけを張る
+  for d in "$DOTFILES"/.config/dms/plugins/*/; do
+    link "$d" "$HOME/.config/dms/plugins/"
+  done
   link "$DOTFILES/.local/share/applications/screenshot.desktop" "$HOME/.local/share/applications/"
   link "$DOTFILES/.local/share/applications/tiling-restart.desktop" "$HOME/.local/share/applications/"
 
@@ -116,6 +129,25 @@ if [ "$(uname)" = "Linux" ]; then
   sudo cp "$DOTFILES/etc/modules-load.d/uinput.conf" /etc/modules-load.d/uinput.conf
   # symbolic link だと動かないためコピーする
   sudo cp "$DOTFILES/etc/udev/rules.d/99-input.rules" /etc/udev/rules.d/
+  ## clamav
+  if command -v clamd >/dev/null; then
+    # freshclam が clamav ユーザーで clamd.conf を読み、権限 700 のホーム配下へのリンクは辿れないためコピーする
+    sudo install -D -o root -g root -m 644 "$DOTFILES/etc/clamav/clamd.conf" /etc/clamav/clamd.conf
+    # root で動くユニットの設定をユーザーが書き換えられるファイルへのリンクにすると、
+    # ユーザー権限から root でコマンドを実行できてしまうためコピーする
+    for d in "$DOTFILES"/etc/systemd/system/clamav-*.service.d; do
+      sudo install -D -o root -g root -m 644 "$d/override.conf" "/etc/systemd/system/$(basename "$d")/override.conf"
+    done
+    sudo systemctl daemon-reload
+    # clamd はウイルス定義が無いと起動条件を満たさず黙ってスキップされるため、先に一度取得する
+    compgen -G '/var/lib/clamav/daily.c[vl]d' >/dev/null || sudo freshclam
+    sudo systemctl enable --now clamav-freshclam clamav-daemon clamav-clamonacc
+    for f in clamav-notify.service clamav-scan-home.service clamav-scan-home.timer; do
+      link "$DOTFILES/.config/systemd/user/$f" "$HOME/.config/systemd/user/"
+    done
+    systemctl --user daemon-reload
+    systemctl --user enable --now clamav-notify.service clamav-scan-home.timer
+  fi
 fi
 
 if [ "$(uname)" = "Darwin" ]; then

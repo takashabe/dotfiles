@@ -1,0 +1,22 @@
+{
+  "promptDelete": false,
+  "useTab": false,
+  "vimMode": true,
+  "readableLineLength": false,
+  "strictLineBreaks": true,
+  "showFrontmatter": true,
+  "livePreview": true,
+  "showLineNumber": true,
+  "rightToLeft": false,
+  "alwaysUpdateLinks": true,
+  "showIndentGuide": true,
+  "smartIndentList": true,
+  "useMarkdownLinks": true,
+  "attachmentFolderPath": "Assets",
+  "userIgnoreFilters": [
+    "90_Archive/"
+  ],
+  "showInlineTitle": true,
+  "spellcheck": false,
+  "openBehavior": "daily"
+}
