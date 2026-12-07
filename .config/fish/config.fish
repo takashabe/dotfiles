@@ -88,6 +88,13 @@ function gpw --wraps fzf_gh_pr_wt
   end
 end
 
+function gpr --wraps fzf_gh_pr_wt
+  set -l before $PWD
+  gpw $argv
+  test "$PWD" = "$before"; and return 0
+  claude "/parallel-code-review:parallel-code-review"
+end
+
 function gpull
   git pull origin (git branch --show-current)
 end
