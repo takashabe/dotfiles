@@ -92,6 +92,17 @@ function gpr --wraps fzf_gh_pr_wt
   set -l before $PWD
   gpw $argv
   test "$PWD" = "$before"; and return 0
+  # claude は worktree にある設定や指示を読み込むため、PR がそれらを変えていると、レビューを起動しただけで PR 側の hooks や指示が効く
+  set -l changed (gh pr diff --name-only); or begin
+    echo "gpr: PR の変更ファイルを取得できないため、レビューを起動しません" >&2
+    return 1
+  end
+  set -l agent_files (string match -r --entire '(?:^|/)(?:\.claude/|\.mcp\.json$|CLAUDE(?:\.local)?\.md$)' -- $changed)
+  if test (count $agent_files) -gt 0
+    echo "gpr: PR が Claude Code の設定や指示を変更しているため、レビューを起動しません。中身を確かめてから手動で起動してください:" >&2
+    printf '  %s\n' $agent_files >&2
+    return 1
+  end
   claude "/parallel-code-review:parallel-code-review"
 end
 
