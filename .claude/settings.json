@@ -250,7 +250,8 @@
     "mattpocock-skills@claude-plugins-official": true,
     "gopls-lsp@claude-plugins-official": true,
     "impl-loop@takashabe-plugins": true,
-    "test-gaps@takashabe-plugins": true
+    "test-gaps@takashabe-plugins": true,
+    "yomiyasu@yomiyasu": true
   },
   "extraKnownMarketplaces": {
     "pokutuna-plugins": {
@@ -283,6 +284,12 @@
       "source": {
         "source": "github",
         "repo": "fumiya-kume/claude-code"
+      }
+    },
+    "yomiyasu": {
+      "source": {
+        "source": "github",
+        "repo": "nanaism/yomiyasu"
       }
     }
   },
