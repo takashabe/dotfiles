@@ -12,7 +12,10 @@
   "showIndentGuide": true,
   "smartIndentList": true,
   "useMarkdownLinks": true,
-  "attachmentFolderPath": "01_Inbox",
+  "attachmentFolderPath": "Assets",
+  "userIgnoreFilters": [
+    "90_Archive/"
+  ],
   "showInlineTitle": true,
   "spellcheck": false,
   "openBehavior": "daily"

@@ -1,4 +1,4 @@
 {
-  "folder": "02_Journal",
-  "format": "YYYY-ww"
+  "folder": "Journal",
+  "format": "gggg-ww"
 }
