@@ -243,7 +243,7 @@ local settings: OmniWMSettings = {
         size = 20,
     },
     general = {
-        animationSpeed = 1,
+        animationSpeed = 4,
         animationsEnabled = true,
         defaultLayoutType = "niri",
         hotkeysEnabled = true,
@@ -1396,10 +1396,10 @@ local settings: OmniWMSettings = {
     },
     statusBar = {
         enabled = true,
-        showAppNames = false,
+        showAppNames = true,
         showIcon = true,
         showLayout = false,
-        showWorkspaceName = false,
+        showWorkspaceName = true,
         useWorkspaceId = false,
     },
     statusMenu = {
