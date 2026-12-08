@@ -90,6 +90,8 @@ _build.json
 !.claude/scripts/
 !.claude/skills/
 !.claude/rules/
+!.claude/review/
+.claude/review/**/*.local.md
 .claude/skills/synced/
 .claude/skills/.trash/
 !.claude/hooks/
