@@ -240,7 +240,7 @@ local settings: OmniWMSettings = {
             right = 0,
             top = 0,
         },
-        size = 20,
+        size = 15,
     },
     general = {
         animationSpeed = 4,
