@@ -1,0 +1,4 @@
+session_name: empty
+windows:
+  - development:
+    start_directory: $GOPATH/src/github.com/CastingONE/castingone
