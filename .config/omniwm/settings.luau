@@ -244,7 +244,7 @@ local settings: OmniWMSettings = {
     },
     general = {
         animationSpeed = 4,
-        animationsEnabled = true,
+        animationsEnabled = false,
         defaultLayoutType = "niri",
         hotkeysEnabled = true,
         hyperKeyModifiers = "Control+Option+Shift+Command",
