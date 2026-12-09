@@ -21,7 +21,7 @@ user-invocable: true
 ## 2. 起動する
 
 ```bash
-bash ~/.claude/skills/spawn-session/scripts/spawn.sh <branch> [start-point] <<'EOF'
+~/.claude/skills/spawn-session/scripts/spawn.sh <branch> [start-point] <<'EOF'
 <プロンプト>
 EOF
 ```
