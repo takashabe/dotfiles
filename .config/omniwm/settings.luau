@@ -228,7 +228,7 @@ local settings: OmniWMSettings = {
         followsWindowToMonitor = false,
         lockModifier = "off",
         moveCrossesMonitorAtEdge = false,
-        moveMouseToFocusedWindow = false,
+        moveMouseToFocusedWindow = true,
         parkingEdgeMasksEnabled = true,
         raiseOnMouseFocus = false,
     },
