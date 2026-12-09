@@ -5,6 +5,19 @@ set -euo pipefail
 branch=${1:?branch を指定してください}
 start_point=${2:-}
 
+# 引数は git と claude のオプションとして解釈されうる。許可なしで実行されるスクリプトなので、
+# --upload-pack= や --dangerously-skip-permissions のような値を入口で弾く
+if ! git check-ref-format --branch "$branch" >/dev/null 2>&1; then
+  echo "ブランチ名として不正です: $branch" >&2
+  exit 1
+fi
+if [ -n "$start_point" ]; then
+  if ! git check-ref-format --branch "${start_point#origin/}" >/dev/null 2>&1; then
+    echo "起点として不正です: $start_point" >&2
+    exit 1
+  fi
+fi
+
 if [ -z "${TMUX:-}" ]; then
   echo "tmux の中で実行してください" >&2
   exit 1
@@ -14,6 +27,10 @@ prompt_file=$(mktemp "${TMPDIR:-/tmp}/spawn-session-prompt.XXXXXX")
 cat >"$prompt_file"
 if [ ! -s "$prompt_file" ]; then
   echo "プロンプトが空です" >&2
+  exit 1
+fi
+if [ "$(head -c 1 "$prompt_file")" = "-" ]; then
+  echo "プロンプトを - で始めると claude のオプションとして解釈されます" >&2
   exit 1
 fi
 
