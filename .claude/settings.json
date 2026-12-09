@@ -1,7 +1,8 @@
 {
   "cleanupPeriodDays": 30,
   "env": {
-    "DISABLE_AUTOUPDATER": "0"
+    "DISABLE_AUTOUPDATER": "0",
+    "GOTMPDIR": "/Users/takashabe/Library/Caches/go-tmp"
   },
   "attribution": {
     "commit": "",

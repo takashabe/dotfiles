@@ -233,6 +233,9 @@ set -x GOPATH $HOME/dev
 set -x PATH $GOPATH/bin $GOROOT/bin $PATH
 set -x GO111MODULE on
 set -x GOTEST_CMD gotest
+# ディレクトリが無いと go コマンドが全部失敗するので、起動のたびに作る
+set -x GOTMPDIR $HOME/Library/Caches/go-tmp
+mkdir -p $GOTMPDIR
 # set -x GOROOT $GOPATH/src/go.googlesource.com/go
 ### Install golang tool binaries
 function go_install_binaries
