@@ -149,6 +149,12 @@ local settings: OmniWMSettings = {
             id = "ECD64FFD-4B28-44A7-8BA0-FB3B4FD2454B",
             layout = "float",
         },
+        {
+            bundleId = "com.superlogical.rex",
+            id = "FFB068A6-8A0D-48F6-AE23-484BD460EEB3",
+            layout = "float",
+            titleRegex = "^Settings - ",
+        },
     },
     appTheming = {
         custom = {},
