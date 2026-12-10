@@ -376,35 +376,35 @@ local settings: OmniWMSettings = {
             id = "assignFocusedWindowToScratchpad.10",
         },
         {
-            binding = "Command+1",
+            binding = "Option+1",
             id = "switchWorkspace.0",
         },
         {
-            binding = "Shift+Command+1",
+            binding = "Option+Shift+1",
             id = "moveToWorkspace.0",
         },
         {
-            binding = "Command+2",
+            binding = "Option+2",
             id = "switchWorkspace.1",
         },
         {
-            binding = "Shift+Command+2",
+            binding = "Option+Shift+2",
             id = "moveToWorkspace.1",
         },
         {
-            binding = "Command+3",
+            binding = "Option+3",
             id = "switchWorkspace.2",
         },
         {
-            binding = "Shift+Command+3",
+            binding = "Option+Shift+3",
             id = "moveToWorkspace.2",
         },
         {
-            binding = "Command+4",
+            binding = "Option+4",
             id = "switchWorkspace.3",
         },
         {
-            binding = "Shift+Command+4",
+            binding = "Option+Shift+4",
             id = "moveToWorkspace.3",
         },
         {
