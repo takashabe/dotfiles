@@ -91,6 +91,7 @@ _build.json
 !.claude/skills/
 !.claude/rules/
 !.claude/review/
+!.claude/scheduled-tasks/
 .claude/review/**/*.local.md
 .claude/skills/synced/
 .claude/skills/.trash/
