@@ -4,6 +4,7 @@ rex.bind("ctrl+t>w", "session.switch")
 -- tmux (~/.tmux.conf), prefix ctrl+t
 rex.bind("ctrl+t>ctrl+t", "pane.send_key", { key = "ctrl+t" })
 rex.bind("ctrl+t>c", "client.tab.new")
+rex.bind("ctrl+t>k", "client.tab.close")
 rex.bind("ctrl+t>shift+\\", "pane.split", { direction = "right" })
 rex.bind("ctrl+t>-", "pane.split", { direction = "down" })
 rex.bind("ctrl+t>z", "pane.zoom")
