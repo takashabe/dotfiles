@@ -18,8 +18,17 @@ if [ -n "$start_point" ]; then
   fi
 fi
 
-if [ -z "${TMUX:-}" ]; then
-  echo "tmux の中で実行してください" >&2
+if [ -n "${REX_BLOCK:-}" ]; then
+  mux=rex
+  # Rex は REX_BIN_DIR を渡すだけで、PATH に rex が入るかはシェルの設定しだいのため
+  rex_bin=$(type -P rex || true)
+  if [ -z "$rex_bin" ]; then
+    rex_bin="${REX_BIN_DIR:-$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS}/rex"
+  fi
+elif [ -n "${TMUX:-}" ]; then
+  mux=tmux
+else
+  echo "Rex か tmux の中で実行してください" >&2
   exit 1
 fi
 
@@ -63,8 +72,18 @@ if [ -z "$wt_path" ]; then
 fi
 
 window_name=${branch##*/}
-pane=$(tmux new-window -d -c "$wt_path" -n "$window_name" -P -F '#{pane_id}')
-tmux send-keys -t "$pane" "ide.sh && claude \"\$(cat '$prompt_file')\"" Enter
+command="ide.sh && claude \"\$(cat '$prompt_file')\""
+case $mux in
+  rex)
+    # claude をタブのプログラムとして起動せずシェルに打ち込むのは、claude を抜けてもタブをシェルとして使い続けるため
+    pane=$("$rex_bin" window new "$window_name" -c "$wt_path" --focus=false --json | jq -er '.block_ids[0]')
+    "$rex_bin" send --submit -b "$pane" "$command"
+    ;;
+  tmux)
+    pane=$(tmux new-window -d -c "$wt_path" -n "$window_name" -P -F '#{pane_id}')
+    tmux send-keys -t "$pane" "$command" Enter
+    ;;
+esac
 
 echo "worktree=$wt_path"
 echo "window=$window_name"
