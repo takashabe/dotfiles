@@ -272,11 +272,6 @@ function go_install_binaries
   popd
 end
 
-# Rust
-if status --is-interactive; and test -r "$HOME/.cargo/env.fish"
-  source "$HOME/.cargo/env.fish"
-end
-
 # Python
 set -x CLOUDSDK_PYTHON_SITEPACKAGES 1
 
