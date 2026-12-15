@@ -31,6 +31,7 @@ link() {
 }
 
 ## .rc files for home directory
+link "$DOTFILES/.zshenv" "$HOME/"
 link "$DOTFILES/.zshrc" "$HOME/"
 # ターミナルを開くたびに login が出す Last login の表示を消すため
 touch "$HOME/.hushlogin"
