@@ -1,5 +1,4 @@
--- cmd+k: clear the terminal, as in Terminal.app / iTerm2 / Ghostty; the session picker moves under the tmux prefix
-rex.bind("cmd+k", "com.superlogical.terminal.clear")
+-- tmux の choose-tree（prefix w）と同じ手癖でセッションピッカーを開く
 rex.bind("ctrl+t>w", "session.switch")
 
 -- tmux (~/.tmux.conf), prefix ctrl+t
