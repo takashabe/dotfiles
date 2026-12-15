@@ -31,6 +31,7 @@ link() {
 }
 
 ## .rc files for home directory
+link "$DOTFILES/.zshrc" "$HOME/"
 link "$DOTFILES/.tmux.conf" "$HOME/"
 link "$DOTFILES/.gitconfig" "$HOME/"
 link "$DOTFILES/.gitignore" "$HOME/"
