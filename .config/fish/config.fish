@@ -273,7 +273,6 @@ function go_install_binaries
 end
 
 # Rust
-set -x PATH $HOME/.cargo/bin $PATH
 if status --is-interactive; and test -r "$HOME/.cargo/env.fish"
   source "$HOME/.cargo/env.fish"
 end
