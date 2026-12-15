@@ -32,6 +32,8 @@ link() {
 
 ## .rc files for home directory
 link "$DOTFILES/.zshrc" "$HOME/"
+# ターミナルを開くたびに login が出す Last login の表示を消すため
+touch "$HOME/.hushlogin"
 link "$DOTFILES/.tmux.conf" "$HOME/"
 link "$DOTFILES/.gitconfig" "$HOME/"
 link "$DOTFILES/.gitignore" "$HOME/"
