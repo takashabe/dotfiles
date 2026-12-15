@@ -67,11 +67,53 @@ herdr_ide() {
   fi
 }
 
-if [ "${HERDR_ENV:-}" = "1" ]; then
+rex() {
+  # Rex は REX_BIN_DIR を渡すだけで、PATH に rex が入るかはシェルの設定しだいのため
+  local bin
+  bin=$(type -P rex || true)
+  if [ -z "$bin" ]; then
+    bin="${REX_BIN_DIR:-$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS}/rex"
+  fi
+  "$bin" "$@"
+}
+
+rex_ide() {
+  # -b を省くとフォーカス中の block が起点になり、バックグラウンドのタブから実行すると別の window を分割するため
+  local self session_id window_id pane_count
+  self=$REX_BLOCK
+  read -r session_id window_id < <(rex block inspect "$self" --json | jq -r '[.session_id, .block.window_id] | @tsv')
+  pane_count=$(rex window inspect -s "$session_id" "$window_id" --json | jq '[.layers[0].layout | .. | objects | select(has("block_id"))] | length')
+
+  if [ "$pane_count" -eq 1 ]; then
+    local bottom_pane
+    bottom_pane=$(rex split -b "$self" --split below --cwd "$PWD" --focus=false --json | jq -r '.block_ids[0]')
+    rex split -b "$bottom_pane" --split right --cwd "$PWD" --focus=false >/dev/null
+  elif [ "$pane_count" -ne 3 ]; then
+    return 0
+  fi
+
+  # Rex.app に表示中のウィンドウでは rex split --ratio が効かず 50% になるため、分割後に境界を動かして比率を決める
+  local top_pane bottom_left_pane
+  read -r top_pane bottom_left_pane < <(rex window inspect -s "$session_id" "$window_id" --json | jq -r '
+    .layers[0].layout.split
+    | select(.direction == "vertical")
+    | [([.before | .. | objects | select(has("block_id"))][0].block_id),
+       ([.after | .. | objects | select(has("block_id"))][0].block_id)]
+    | @tsv')
+  if [ -z "${top_pane:-}" ]; then
+    return 0
+  fi
+  rex api call session.resize_pane "$(jq -nc --arg s "$session_id" --arg b "$top_pane" --arg a "$bottom_left_pane" --argjson r "$top_ratio" \
+    '{session_id: $s, direction: "vertical", before_block_id: $b, after_block_id: $a, ratio: $r}')" >/dev/null
+}
+
+if [ -n "${REX_BLOCK:-}" ]; then
+  rex_ide
+elif [ "${HERDR_ENV:-}" = "1" ]; then
   herdr_ide
 elif [ -n "${TMUX:-}" ]; then
   tmux_ide
 else
-  echo "tmux または herdr の中で実行してください" >&2
+  echo "Rex、tmux、herdr のどれかの中で実行してください" >&2
   exit 1
 fi
