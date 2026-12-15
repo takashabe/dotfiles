@@ -18,17 +18,12 @@ if [[ $(ps -o comm= -p $PPID) != *fish && -z $ZSH_EXECUTION_STRING && $SHLVL == 
   exec fish
 fi
 
-. "$HOME/.local/share/../bin/env"
+# ここから下はツールのインストーラが追記したもの。dotfiles を入れたばかりのマシンではまだ無いことがあるため、存在するときだけ読む
+[[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
+[[ "$TERM_PROGRAM" == "kiro" ]] && (( $+commands[kiro] )) && . "$(kiro --locate-shell-integration-path zsh)"
+path=("$HOME/.antigravity/antigravity/bin"(N-/) $path)
+[[ -f "$HOME/.safe-chain/scripts/init-posix.sh" ]] && source "$HOME/.safe-chain/scripts/init-posix.sh"
 
-[[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
-
-
-
-
-# Added by Antigravity
-export PATH="/Users/takashabe/.antigravity/antigravity/bin:$PATH"
-
-
-source ~/.safe-chain/scripts/init-posix.sh # Safe-chain Zsh initialization script
-# CF CLI completions
-[[ -f "/Users/takashabe/.config/cf/completions/_cf.zsh" ]] && source "/Users/takashabe/.config/cf/completions/_cf.zsh"
+# 補完スクリプトは compdef を呼ぶため、先に compinit しておく
+autoload -Uz compinit && compinit
+[[ -f "$HOME/.config/cf/completions/_cf.zsh" ]] && source "$HOME/.config/cf/completions/_cf.zsh"
