@@ -11,6 +11,12 @@ if ! git check-ref-format --branch "$branch" >/dev/null 2>&1; then
   echo "ブランチ名として不正です: $branch" >&2
   exit 1
 fi
+window_name=${branch##*/}
+# git はブランチ名の途中の要素が - で始まるのを許す。rex window new はタブ名を位置引数で受け、-- はコマンドの区切りに使うため、ここで弾く
+if [[ "$window_name" == -* ]]; then
+  echo "ブランチ名の最後の要素を - で始めると rex のオプションとして解釈されます: $branch" >&2
+  exit 1
+fi
 if [ -n "$start_point" ]; then
   if ! git check-ref-format --branch "${start_point#origin/}" >/dev/null 2>&1; then
     echo "起点として不正です: $start_point" >&2
@@ -71,7 +77,6 @@ if [ -z "$wt_path" ]; then
   exit 1
 fi
 
-window_name=${branch##*/}
 command="ide.sh && claude \"\$(cat '$prompt_file')\""
 case $mux in
   rex)
