@@ -255,7 +255,6 @@ local settings: OmniWMSettings = {
         hotkeysEnabled = true,
         hyperKeyModifiers = "Control+Option+Shift+Command",
         ipcEnabled = true,
-        language = "ja",
         pausePalettePasteDuringSecureInput = true,
         preventSleepEnabled = false,
         restoreReopenedAppWindows = false,
