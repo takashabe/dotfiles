@@ -90,6 +90,11 @@ link "$DOTFILES/.config/code/vsicons.settings.json" "$CODE_PATH"
 link "$DOTFILES/.config/code/settings.json" "$CODE_PATH"
 link "$DOTFILES/.config/code/keybindings.json" "$CODE_PATH"
 
+# macOS では Vault が ~/Documents にあるため、~/garden から張って OBSIDIAN_VAULT を OS 間で同じ値に保つ
+if [ "$(uname)" = "Darwin" ] && [ -d "$HOME/Documents/garden/.obsidian" ]; then
+  link "$HOME/Documents/garden" "$HOME/garden"
+fi
+
 # Obsidian は Vault 内の .obsidian に設定と workspace.json などの状態を混ぜて書くため、手で決めた設定だけをファイル単位で張る
 OBSIDIAN_VAULT=${OBSIDIAN_VAULT:-$HOME/garden}
 if [ -d "$OBSIDIAN_VAULT/.obsidian" ]; then
