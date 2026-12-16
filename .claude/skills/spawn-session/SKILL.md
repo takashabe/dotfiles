@@ -17,11 +17,12 @@ user-invocable: true
   - この会話で決めたこと（ブランチの切り方、スコープ）
   - この会話で気づいた、最初に詰めるべき論点
 - impl-loop で進めるなら、プロンプトの先頭を `/impl-loop` にする
+- モデルと effort。ユーザーの指定が無ければ Opus / high で起動する（スクリプトの既定値）。指定があれば `-m`（`opus`・`sonnet` などの alias かモデル名）と `-e`（`low` / `medium` / `high` / `xhigh` / `max`）で渡す
 
 ## 2. 起動する
 
 ```bash
-~/.claude/skills/spawn-session/scripts/spawn.sh <branch> [start-point] <<'EOF'
+~/.claude/skills/spawn-session/scripts/spawn.sh [-m <model>] [-e <effort>] <branch> [start-point] <<'EOF'
 <プロンプト>
 EOF
 ```
@@ -30,7 +31,7 @@ EOF
 - ブランチの worktree が既にあれば、それを使う。無ければ `git wt --nocd` で作る（起点が `origin/` で始まれば先に fetch する）
 - `REX_BLOCK` があれば Rex、無くて `TMUX` があれば tmux を使う。どちらも無ければエラーで止まる
 - Rex では `rex window new --focus=false`、tmux では `tmux new-window -d` で、タブ（window）をバックグラウンドに開く。tmux のサイドバーは tmux-agent-sidebar が付ける
-- メインのペインで `ide.sh && claude "<プロンプト>"` を実行する。出力の `pane` は、Rex なら block ID、tmux なら pane ID
+- メインのペインで `ide.sh && claude --model <model> --effort <effort> "<プロンプト>"` を実行する。出力の `pane` は、Rex なら block ID、tmux なら pane ID
 
 ## 3. 確かめる
 
@@ -59,4 +60,4 @@ tmux capture-pane -p -t <pane> | tail -20
 
 ## 4. 報告する
 
-worktree のパス、タブ（window）の名前、ブランチの起点と upstream を伝える。`git wt` で `origin/<親>` から切ると、upstream が親のブランチになる。`push.default=simple` なので誤 push にはならず、初回の push を `git push -u origin <branch>` にすれば付け替わる。
+worktree のパス、タブ（window）の名前、モデルと effort、ブランチの起点と upstream を伝える。`git wt` で `origin/<親>` から切ると、upstream が親のブランチになる。`push.default=simple` なので誤 push にはならず、初回の push を `git push -u origin <branch>` にすれば付け替わる。

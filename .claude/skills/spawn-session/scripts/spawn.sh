@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
-# usage: spawn.sh <branch> [start-point] < prompt
+# usage: spawn.sh [-m model] [-e effort] <branch> [start-point] < prompt
 set -euo pipefail
+
+model=opus
+effort=high
+while getopts m:e: opt; do
+  case $opt in
+    m) model=$OPTARG ;;
+    e) effort=$OPTARG ;;
+    *) exit 1 ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+# model と effort は起動コマンドの文字列に埋め込んでシェルに打ち込むため、クォートを壊す文字と - で始まる値を弾く
+model_re='^[A-Za-z0-9][]A-Za-z0-9._[-]*$'
+if [[ ! "$model" =~ $model_re ]]; then
+  echo "モデルとして不正です: $model" >&2
+  exit 1
+fi
+case $effort in
+  low | medium | high | xhigh | max) ;;
+  *)
+    echo "effort として不正です: $effort" >&2
+    exit 1
+    ;;
+esac
 
 branch=${1:?branch を指定してください}
 start_point=${2:-}
@@ -77,7 +102,7 @@ if [ -z "$wt_path" ]; then
   exit 1
 fi
 
-command="ide.sh && claude \"\$(cat '$prompt_file')\""
+command="ide.sh && claude --model '$model' --effort '$effort' \"\$(cat '$prompt_file')\""
 case $mux in
   rex)
     # claude をタブのプログラムとして起動せずシェルに打ち込むのは、claude を抜けてもタブをシェルとして使い続けるため
@@ -93,3 +118,5 @@ esac
 echo "worktree=$wt_path"
 echo "window=$window_name"
 echo "pane=$pane"
+echo "model=$model"
+echo "effort=$effort"
