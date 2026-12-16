@@ -35,7 +35,9 @@ if printf '%s\n' "$WITHOUT_HOOKLESS_PULL" | grep -Eiq -e 'hookspath'; then
   block "core.hooksPath の変更・上書きは、push の安全弁を無効にするため実行しません"
 fi
 
-if matches 'CLAUDE.?CODE'; then
+# 環境変数名は大文字小文字を区別するので、-i で比べると「Claude Code」のような文章や
+# .claude のパスにまで当たる。引用符やエスケープで崩した形は剥がした後に同じ綴りに戻る
+if printf '%s\n' "$NORMALIZED" | grep -Eq -e '(^|[^[:alnum:]_])CLAUDECODE([^[:alnum:]_]|$)'; then
   block "CLAUDECODE 環境変数の変更・解除は、push の安全弁を無効にするため実行しません"
 fi
 
