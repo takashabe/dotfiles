@@ -36,8 +36,9 @@ if printf '%s\n' "$WITHOUT_HOOKLESS_PULL" | grep -Eiq -e 'hookspath'; then
 fi
 
 # 環境変数名は大文字小文字を区別するので、-i で比べると「Claude Code」のような文章や
-# .claude のパスにまで当たる。引用符やエスケープで崩した形は剥がした後に同じ綴りに戻る
-if printf '%s\n' "$NORMALIZED" | grep -Eq -e '(^|[^[:alnum:]_])CLAUDECODE([^[:alnum:]_]|$)'; then
+# .claude のパスにまで当たる。間の記号は、export や env の引数で空の `` や $() や {,} を
+# はさむと展開後に同じ名前に戻るため許す。空白は語を分けて別の名前になるので許さない
+if printf '%s\n' "$NORMALIZED" | grep -Eq -e '(^|[^[:alnum:]_])CLAUDE[^[:alnum:]_[:space:]]*CODE([^[:alnum:]_]|$)'; then
   block "CLAUDECODE 環境変数の変更・解除は、push の安全弁を無効にするため実行しません"
 fi
 

@@ -43,12 +43,16 @@ expect_block "env で CLAUDECODE を空にする" CLAUDECODE 'env CLAUDECODE= gi
 expect_block "引用符で崩した CLAUDECODE" CLAUDECODE 'CLAUDE""CODE= git push'
 expect_block "エスケープで崩した CLAUDECODE" CLAUDECODE 'CLAUDE\CODE= git push'
 expect_block "printf -v で CLAUDECODE を書き換える" CLAUDECODE 'printf -v CLAUDECODE ""; git push'
+expect_block "空のバッククォートで崩した CLAUDECODE" CLAUDECODE 'export CLAUDE``CODE=; git push'
+expect_block "空の \$() で崩した CLAUDECODE" CLAUDECODE 'env CLAUDE$()CODE= git push'
+expect_block "ブレース展開で崩した CLAUDECODE" CLAUDECODE 'env CLAUDE{,}CODE= git push'
 
 expect_allow "コミットメッセージ中の Claude Code" 'git commit -m "Claude Code のシェルでも動かす"'
 expect_allow "claude と codex の OR 検索" "git ls-files | grep -iE 'claude|codex'"
 expect_allow ".claude と codex を並べたパス" 'git ls-files .claude codex'
 expect_allow "claude_code を含む名前" 'ls ~/.config/claude_code'
 expect_allow "別名の環境変数" 'CLAUDE_CODE_ENTRYPOINT=cli git status'
+expect_allow "大文字で空白をはさんだ文章" 'git commit -m "CLAUDE CODE 対応"'
 
 expect_block "--no-verify" "no-verify" 'git push --no-verify'
 expect_block "hooksPath の上書き" "hooksPath" 'git -c core.hooksPath=/dev/null push'
