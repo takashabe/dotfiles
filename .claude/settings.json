@@ -136,6 +136,15 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/suggest-reflection-after-pr.sh"
+          }
+        ]
+      },
+      {
         "matcher": "",
         "hooks": [
           {
