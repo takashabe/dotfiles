@@ -177,6 +177,31 @@ if [ "$(uname)" = "Darwin" ]; then
   defaults write com.microsoft.VSCodeInsiders ApplePressAndHoldEnabled -bool false
   # disable accent character input. https://discussions.apple.com/thread/252082207?sortBy=rank
   defaults write -g ApplePressAndHoldEnabled -bool false
+
+  # Stats: coding agent を並べて動かすと詰まるのは CPU・メモリ・ディスクの空きなので、その3つだけを出し、取得間隔を延ばして軽くする
+  # Stats は起動時にしか設定を読まないため、反映には Stats の再起動が要る
+  STATS=eu.exelban.Stats
+  # 初回の設定ウィザードがモジュールの有効・無効を上書きするため
+  defaults write $STATS setupProcess -bool true
+  # 既定で有効で、アカウントにログインすると system-stats.com へメトリクスを送り始めるため
+  defaults write $STATS remote_monitoring -bool false
+  for m in CPU RAM Disk; do
+    defaults write $STATS "${m}_state" -bool true
+    defaults write $STATS "${m}_widget" -string mini
+  done
+  for m in Net GPU Battery Sensors Bluetooth Clock; do
+    defaults write $STATS "${m}_state" -bool false
+  done
+  defaults write $STATS CPU_updateInterval -int 3
+  defaults write $STATS RAM_updateInterval -int 5
+  # プロセス一覧はポップアップを開いている間しか取得しないが、開いたときの負荷も抑える
+  defaults write $STATS CPU_updateTopInterval -int 3
+  defaults write $STATS RAM_updateTopInterval -int 3
+  # ディスクの空きはゆっくりしか変わらない
+  defaults write $STATS Disk_updateInterval -int 60
+  defaults write $STATS Disk_SMART -bool false
+  # macOS はメモリをキャッシュに回すので使用率は常に高く出る。逼迫が分かるよう、色は memory pressure で付ける
+  defaults write $STATS RAM_mini_color -string pressure
 fi
 
 # TODO homebrew, homebrew-cask, paru
