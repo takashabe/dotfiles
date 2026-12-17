@@ -282,10 +282,6 @@
     "context7@claude-plugins-official": true,
     "code-review@claude-plugins-official": true,
     "pr-review-toolkit@claude-plugins-official": true,
-    "skill-codex@skill-codex": true,
-    "fix-ci@kuu-marketplace": true,
-    "side-fork@pokutuna-plugins": true,
-    "cloud-logging@pokutuna-plugins": true,
     "notion-workflow@castingone-claude-plugins": true,
     "backend-workflow@castingone-claude-plugins": false,
     "git@castingone-claude-plugins": true,
@@ -297,21 +293,16 @@
     "gopls-lsp@claude-plugins-official": true,
     "impl-loop@takashabe-plugins": true,
     "test-gaps@takashabe-plugins": true,
-    "yomiyasu@yomiyasu": true
+    "yomiyasu@yomiyasu": true,
+    "side-fork@takashabe-plugins": true
   },
   "extraKnownMarketplaces": {
-    "pokutuna-plugins": {
-      "source": {
-        "source": "git",
-        "url": "https://github.com/pokutuna/claude-plugins.git"
-      }
-    },
     "castingone-claude-plugins": {
       "source": {
         "source": "git",
         "url": "https://github.com/castingone/castingone-claude-plugins.git"
       },
-      "autoUpdate": false
+      "autoUpdate": true
     },
     "cloudflare": {
       "source": {
@@ -325,12 +316,6 @@
         "repo": "takashabe/claude-plugins"
       },
       "autoUpdate": true
-    },
-    "kuu-marketplace": {
-      "source": {
-        "source": "github",
-        "repo": "fumiya-kume/claude-code"
-      }
     },
     "yomiyasu": {
       "source": {
