@@ -188,7 +188,7 @@ if [ "$(uname)" = "Darwin" ]; then
   defaults write $STATS CPU_state -bool true
   defaults write $STATS RAM_state -bool true
   # Disk は取得間隔の設定によらず読み書き量を毎秒取りに行くため、空き容量を見るためだけには有効にしない
-  for m in Disk Net GPU Battery Sensors Bluetooth Clock; do
+  for m in Disk Network GPU Battery Sensors Bluetooth Clock; do
     defaults write $STATS "${m}_state" -bool false
   done
   # 一瞬の山か張り付いた負荷かを見分けられるよう、CPU は履歴グラフに値を重ねて出す
@@ -202,6 +202,10 @@ if [ "$(uname)" = "Darwin" ]; then
   # プロセス一覧はポップアップを開いている間しか取得しないが、開いたときの負荷も抑える
   defaults write $STATS CPU_updateTopInterval -int 3
   defaults write $STATS RAM_updateTopInterval -int 3
+  # Stats 自身の「Start at login」は SMAppService で Stats の中からしか登録できないため、外からはログイン項目に足す
+  if [ -d /Applications/Stats.app ]; then
+    osascript -e 'tell application "System Events" to if not (exists login item "Stats") then make login item at end with properties {path:"/Applications/Stats.app", hidden:false}' >/dev/null
+  fi
 fi
 
 # TODO homebrew, homebrew-cask, paru
