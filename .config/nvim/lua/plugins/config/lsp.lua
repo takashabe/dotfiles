@@ -92,11 +92,25 @@ vim.lsp.config("gopls", {
       staticcheck = false,
       gofumpt = true,
       usePlaceholders = true,
-      buildFlags = {
-        "-tags=integration all_handler analytics_handler delivery_handler notification_handler segment_handler candidate_segment_handler overview_handler candidate_handler tenant_handler api_handler job_delivery_periodical_setting_handler free_delivery_periodical_setting_handler batch_periodical_free_delivery_handler job_handler email_communication_handler batch_handler webhook_handler batch_periodical_job_delivery_handler application_handler",
-      },
+      buildFlags = { "-tags=integration,all_handler" },
     },
   },
+  before_init = function(_, config)
+    local root = config.root_dir or ""
+    if
+      not (
+        root:find("/CastingONE/castingone/", 1, true)
+        or root:find("/CastingONE/.worktrees/castingone/", 1, true)
+      )
+    then
+      return
+    end
+    -- castingone の integration テストは BigQuery エミュレータ経由で go-zetasql（C++ の cgo）を引き込む。
+    -- cgo が有効だとビルドキャッシュが冷えたとき、gopls 初期化の go list が C++ のビルドで数分止まる。
+    -- castingone 自身は cgo を使わないので、失うのはエミュレータを import するテストの診断だけで済む。
+    -- 他のリポジトリには cgo を使うものがありうるので、ここに限定する
+    config.settings.gopls.env = { CGO_ENABLED = "0" }
+  end,
 })
 vim.lsp.config("sqls", {
   on_attach = function(client, bufnr)
