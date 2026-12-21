@@ -84,19 +84,7 @@ _build.json
 **/.serena/
 **/.spec-workflow/
 **/.prompt
-.claude/*
-!.claude/CLAUDE.md
-!.claude/settings.json
-!.claude/scripts/
-!.claude/skills/
-!.claude/rules/
-!.claude/review/
-!.claude/scheduled-tasks/
-.claude/review/**/*.local.md
-.claude/skills/synced/
-.claude/skills/.trash/
-!.claude/hooks/
-!.claude/commands/
+**/.claude/worktrees/
 **/.plans/*
 
 # codex cli

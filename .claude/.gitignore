@@ -1,0 +1,16 @@
+# ここは ~/.claude の実体で、実行時のデータ（履歴、セッション、キャッシュ）が置かれる。
+# 管理するものだけを追跡する
+/*
+!/.gitignore
+!/CLAUDE.md
+!/settings.json
+!/scripts/
+!/skills/
+!/rules/
+!/review/
+!/scheduled-tasks/
+!/hooks/
+!/commands/
+/review/**/*.local.md
+/skills/synced/
+/skills/.trash/
