@@ -162,7 +162,8 @@ fi
 if [ "$(uname)" = "Darwin" ]; then
   echo "=== macOS only ==="
   # -int 1 == 15ms
-  defaults write -g InitialKeyRepeat -int 10
+  # Bluetooth キーボードのキーを離した信号が遅れて届いたとき、150ms では連打になったため
+  defaults write -g InitialKeyRepeat -int 15
   defaults write -g KeyRepeat -int 1
   # settings
   link "$DOTFILES/.gitconfig.credential.darwin" "$HOME/.gitconfig.credential"
