@@ -107,7 +107,8 @@ case $mux in
   rex)
     # claude をタブのプログラムとして起動せずシェルに打ち込むのは、claude を抜けてもタブをシェルとして使い続けるため
     pane=$("$rex_bin" window new "$window_name" -c "$wt_path" --focus=false --json | jq -er '.block_ids[0]')
-    "$rex_bin" send --submit -b "$pane" "$command"
+    "$rex_bin" send -b "$pane" "$command"
+    "$rex_bin" send-key -b "$pane" enter
     ;;
   tmux)
     pane=$(tmux new-window -d -c "$wt_path" -n "$window_name" -P -F '#{pane_id}')
