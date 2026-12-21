@@ -206,6 +206,13 @@ if [ "$(uname)" = "Darwin" ]; then
   if [ -d /Applications/Stats.app ]; then
     osascript -e 'tell application "System Events" to if not (exists login item "Stats") then make login item at end with properties {path:"/Applications/Stats.app", hidden:false}' >/dev/null
   fi
+
+  # OrbStack: macOS 27.3 で vmnet の開始がタイムアウトし、その後に届く vmnet の応答で OrbStack Helper が SIGSEGV で落ちるため、
+  # vmnet を使うホストブリッジを止める。コンテナ IP への直接アクセスは使えなくなるが、localhost へのポート公開と *.orb.local は残る
+  # vmconfig.json は OrbStack が書き換えるので、ファイルは張らずに CLI で値だけ入れる
+  if command -v orb >/dev/null; then
+    orb config set network_bridge false
+  fi
 fi
 
 # TODO homebrew, homebrew-cask, paru
