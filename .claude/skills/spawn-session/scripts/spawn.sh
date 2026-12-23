@@ -78,9 +78,10 @@ fi
 cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
 
 worktree_of() {
+  # 見つけた時点で awk を exit させると、worktree が多いとき git が SIGPIPE を受け、pipefail でスクリプトごと落ちるため、最後まで読む
   git worktree list --porcelain | awk -v b="branch refs/heads/$1" '
     /^worktree / { p = substr($0, 10) }
-    $0 == b      { print p; exit }
+    $0 == b      { print p }
   '
 }
 
