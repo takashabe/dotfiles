@@ -1401,7 +1401,7 @@ local settings: OmniWMSettings = {
     },
     statusBar = {
         enabled = true,
-        showAppNames = true,
+        showAppNames = false,
         showIcon = true,
         showLayout = false,
         showWorkspaceName = true,
