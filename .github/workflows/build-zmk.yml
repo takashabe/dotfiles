@@ -1,0 +1,19 @@
+name: Build ZMK firmware
+
+on:
+  push:
+    paths:
+      - zmk-config/**
+      - .github/workflows/build-zmk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # zmk-config/west.yml の zmk と同じ commit にそろえないと、ビルド手順と本体がずれる
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@5b51501fead672c41b5cfb396f3dafe0894bf4e9
+    with:
+      config_path: zmk-config
+      build_matrix_path: zmk-config/build.yaml

@@ -1,0 +1,17 @@
+manifest:
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: hitsmaxft
+      url-base: https://github.com/hitsmaxft
+  projects:
+    # main を追うと再ビルドだけで動作が変わりうるため、組み合わせてビルドできた実績のある commit に固定する
+    - name: zmk
+      remote: zmkfirmware
+      revision: 5b51501fead672c41b5cfb396f3dafe0894bf4e9
+      import: app/west.yml
+    - name: zmk-keyboard-cornix
+      remote: hitsmaxft
+      revision: ee80f2475b4310e761f5f271371e41172db8b5ca
+  self:
+    path: zmk-config
