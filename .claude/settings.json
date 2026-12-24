@@ -341,6 +341,9 @@
       "effortLevel": "medium"
     },
     "claude-fable-5-2": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
       "effortLevel": "medium"
     }
   },
@@ -349,9 +352,11 @@
   "tui": "fullscreen",
   "prefersReducedMotion": false,
   "skipWorkflowUsageWarning": true,
-  "theme": "dark-daltonized",
+  "theme": "auto",
+  "editorMode": "normal",
+  "autoCompactEnabled": true,
   "switchModelsOnFlag": false,
-  "terminalProgressBarEnabled": false,
+  "terminalProgressBarEnabled": true,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true
